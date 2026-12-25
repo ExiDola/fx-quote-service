@@ -1,9 +1,105 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/24.7.17 Chrome/128.0.6613.36 Electron/32.0.1 Safari/537.36" version="24.7.17">
   <diagram name="Page-1" id="npkJo6c1y7RvYIm8bn4D">
-    <mxGraphModel dx="1352" dy="892" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="3327" dy="2121" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
+        <mxCell id="eET-4HyI2KsNf5twiPlW-1" value="&lt;div&gt;Функциональные требования:&lt;/div&gt;&lt;div&gt;Принять HTTP запрос на обновление котировки с кодом валютной пары .&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Присвоить обновлению уникальный идентификатор и вернуть его в ответе.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Запустить обновление в фоне, не выполняя его в HTTP обработчике.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;В фоне получить цену из внешнего API и сохранить её с временем в БД.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Принять запрос по update_id и вернуть цену и время обновления (или статус pending / ошибку 404).&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Принять запрос по коду валюты и вернуть последнюю цену и время.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Поддерживать ограниченный набор валют (USD, EUR, MXN, CNY, BYN); неподдерживаемую пару отклонять.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Корректно обрабатывать ошибки внешнего API: помечать обновление как failed, сервис не ронять.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Хранить историю обновлений и последние котировки в БД; данные переживают рестарт.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;API: HTTP + JSON, три эндпоинта (обновить, получить по id, получить последнее).&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Идемпотентность обновления, unit-тесты, Docker, OpenAPI.&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="-1170" y="-1000" width="510" height="460" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-2" value="&lt;div&gt;Нефункциональные требования:&lt;/div&gt;&lt;div&gt;Пиковая назрузка 10к rps, стабильная 2к rps&amp;nbsp;&lt;/div&gt;&lt;div&gt;Язык&amp;nbsp; Go.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Транспорт от юзера HTTP, формат JSON.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Асинхронность: HTTP-обработчик не блокируется на внешнем API.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;БД&amp;nbsp; PostgreSQL (или другая по выбору).&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Фоновая обработка cron, каналы и тд..&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Источник цен внешний API (например, exchangeratesapi.io).&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Отзывчивость: запрос на обновление возвращается быстро, независимо от скорости внешнего API.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Устойчивость: недоступность/таймаут внешнего API не роняет сервис и не блокирует пользователя.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Консистентность: корректные статусы обновлений (pending/done/failed).&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Наблюдаемость: логирование ошибок фоновых обновлений и обращений к внешнему API.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Тестируемость: слоистая архитектура (API / сервис / провайдер / репозиторий) для мокирования.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Расширяемость: список валют конфигурируемый, не хардкод в бизнес-логике.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Идемпотентность (по req_id), Docker, OpenAPI.&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="-1240" y="-500" width="620" height="440" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-3" value="User" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="-500" y="-638" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="eET-4HyI2KsNf5twiPlW-5">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="30" y="-598" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-5" value="LB" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="-270" y="-638" width="130" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="eET-4HyI2KsNf5twiPlW-6" target="eET-4HyI2KsNf5twiPlW-42">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="-600" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="eET-4HyI2KsNf5twiPlW-6" target="eET-4HyI2KsNf5twiPlW-7">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="-830" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="95" y="-736" />
+              <mxPoint x="525" y="-736" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-6" value="Api Gateway" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="-642" width="130" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-7" value="quotes storage" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="460" y="-638" width="130" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-11" value="pg" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="1">
+          <mxGeometry x="700" y="-640" width="60" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-12" value="quotes api blackbox" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="460" y="-460" width="130" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-13" value="" style="endArrow=classic;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="eET-4HyI2KsNf5twiPlW-3" target="eET-4HyI2KsNf5twiPlW-5">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="-360" y="-612" as="sourcePoint" />
+            <mxPoint x="-310" y="-662" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-19" value="" style="endArrow=classic;startArrow=classic;html=1;rounded=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" edge="1" parent="1" source="eET-4HyI2KsNf5twiPlW-12" target="eET-4HyI2KsNf5twiPlW-7">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="520" y="-292" as="sourcePoint" />
+            <mxPoint x="525" y="-368" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-23" value="" style="endArrow=classic;startArrow=classic;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryPerimeter=0;" edge="1" parent="1" source="eET-4HyI2KsNf5twiPlW-7" target="eET-4HyI2KsNf5twiPlW-11">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="600" y="-557.1800000000001" as="sourcePoint" />
+            <mxPoint x="666" y="-557.1800000000001" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-34" value="HTTP" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="-360" y="-620" width="60" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-35" value="HTTP" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="-90" y="-620" width="60" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-40" value="by worker" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="530" y="-520" width="60" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-41" value="gRpc" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="280" y="-760" width="60" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-42" value="Kafka" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="1">
+          <mxGeometry x="280" y="-640" width="60" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-44" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=-0.003;entryY=0.44;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="eET-4HyI2KsNf5twiPlW-42" target="eET-4HyI2KsNf5twiPlW-7">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="390" y="-603" />
+              <mxPoint x="390" y="-603" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-45" value="(All&lt;font style=&quot;font-size: 14px;&quot;&gt;Data)&lt;/font&gt;&lt;div&gt;&lt;font size=&quot;3&quot;&gt;EUR/USD&lt;/font&gt;...&lt;/div&gt;&lt;div&gt;Timestamp(updated_at&lt;span style=&quot;background-color: initial;&quot;&gt;)&lt;/span&gt;&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="770" y="-630" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-52" value="Create proc" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="190" y="-638" width="60" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-53" value="Create proc" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="370" y="-638" width="60" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="eET-4HyI2KsNf5twiPlW-54" value="Get&amp;nbsp;process" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="340" y="-760" width="60" height="30" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
