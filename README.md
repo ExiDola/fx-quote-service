@@ -30,29 +30,20 @@
 
 ```mermaid
 flowchart LR
-    User([User]) <-->|HTTP / JSON| LB[Load Balancer]
-    LB <--> Service
-
-    subgraph Service[quotes storage]
-        API[HTTP API]
-        Worker[Background Worker]
-        Provider[Rates Provider]
-        Worker --> Provider
-    end
-
-    API <-->|SQL| DB[(PostgreSQL)]
-    Worker <-->|SQL| DB
-    Provider <-->|HTTP| External[External Rates API]
+    User([User]) -->|HTTP| LB[LB]
+    LB -->|HTTP| Service[quotes storage]
+    Service <-->|SQL| DB[(PostgreSQL)]
+    Service <-->|by worker| External[quotes api blackbox]
 ```
 
-Основной компонент `quotes storage` объединяет HTTP API и фоновый воркер. Он хранит данные в PostgreSQL, а к внешнему источнику обращается через адаптер `Rates Provider`.
+Основной компонент `quotes storage` объединяет HTTP API и фоновый воркер. Он хранит данные в PostgreSQL, а фоновый воркер получает цены из внешнего API (`quotes api blackbox`).
 
 ### Как обновляется котировка
 
 1. Пользователь отправляет запрос на обновление с кодом валютной пары.
 2. Запрос проходит через Load Balancer и попадает в `quotes storage`.
 3. Сервис создаёт в PostgreSQL запись со статусом `pending` и сразу возвращает `update_id`.
-4. Воркер забирает задачу, запрашивает цену у внешнего API и сохраняет результат со статусом `done`. При ошибке ставится статус `failed`.
+4. Воркер забирает задачу, запрашивает цену у `quotes api blackbox` и сохраняет результат со статусом `done`. При ошибке ставится статус `failed`.
 5. Пользователь получает котировку по `update_id` или последнее значение по валютной паре.
 
 ### Данные в БД
@@ -80,5 +71,5 @@ flowchart LR
 | Асинхронное обновление | Обработчик возвращает `update_id`, обновление выполняет фоновый воркер |
 | HTTP + JSON API | Три эндпоинта |
 | База данных | PostgreSQL |
-| Внешний источник цен | Адаптер `Rates Provider` |
+| Внешний источник цен | `quotes api blackbox` |
 | Ограниченный набор валют | Конфигурируемый список |
