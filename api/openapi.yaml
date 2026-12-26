@@ -1,0 +1,110 @@
+openapi: 3.0.3
+info:
+  title: FX Quote Service
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /quotes/updates:
+    post:
+      summary: Request a quote update
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: false
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pair]
+              additionalProperties: false
+              properties:
+                pair: { type: string, example: EUR/MXN }
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  update_id: { type: string, format: uuid }
+                  status: { $ref: "#/components/schemas/Status" }
+        "400": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "415": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "500": { $ref: "#/components/responses/Error" }
+  /quotes/updates/{id}:
+    get:
+      summary: Get a quote by update id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { $ref: "#/components/responses/Quote" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "500": { $ref: "#/components/responses/Error" }
+  /quotes/latest:
+    get:
+      summary: Get the latest quote for a pair
+      parameters:
+        - in: query
+          name: pair
+          required: true
+          schema: { type: string, example: EUR/MXN }
+      responses:
+        "200": { $ref: "#/components/responses/Quote" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "500": { $ref: "#/components/responses/Error" }
+  /healthz:
+    get:
+      summary: Liveness
+      responses:
+        "200": { description: OK }
+  /readyz:
+    get:
+      summary: Readiness
+      responses:
+        "200": { description: OK }
+        "503": { $ref: "#/components/responses/Error" }
+components:
+  schemas:
+    Status:
+      type: string
+      enum: [pending, processing, done, failed]
+    Quote:
+      type: object
+      properties:
+        update_id: { type: string, format: uuid }
+        pair: { type: string }
+        status: { $ref: "#/components/schemas/Status" }
+        price: { type: string, example: "20.12345678" }
+        rate_date: { type: string, format: date }
+        updated_at: { type: string, format: date-time }
+        error: { type: string }
+  responses:
+    Quote:
+      description: Quote
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Quote" }
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: string }
+                  message: { type: string }
