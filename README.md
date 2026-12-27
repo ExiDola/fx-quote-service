@@ -24,13 +24,13 @@ curl 'localhost:8080/quotes/latest?pair=EUR/MXN'
 ```
 
 ## Тесты
-# Все запускаются и проходят через github actions, в том числе и скрипт test_api.shп
+# Все запускаются и проходят через github actions, в том числе и скрипт test_api.sh
 ```bash
 go test ./...
 
 
 # или ручное тестирование через баш скрипт, в нем я подробно все описал по ожидаемому и фактическому.
-bash test_api.shп
+bash test_api.sh
 ```
 
 ## Возможности
